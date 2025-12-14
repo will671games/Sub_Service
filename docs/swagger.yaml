@@ -1,0 +1,290 @@
+openapi: 3.0.0
+info:
+  title: Subscription Service API
+  description: REST API for managing user subscriptions
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /subscriptions:
+    post:
+      summary: Create a new subscription
+      tags:
+        - Subscriptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubscriptionRequest'
+      responses:
+        '201':
+          description: Subscription created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+    get:
+      summary: List subscriptions
+      tags:
+        - Subscriptions
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by user ID
+        - name: service_name
+          in: query
+          schema:
+            type: string
+          description: Filter by service name
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 100
+          description: Number of results to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+          description: Number of results to skip
+      responses:
+        '200':
+          description: List of subscriptions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListSubscriptionsResponse'
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+  /subscriptions/{id}:
+    get:
+      summary: Get subscription by ID
+      tags:
+        - Subscriptions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Subscription ID
+      responses:
+        '200':
+          description: Subscription details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Subscription not found
+        '500':
+          description: Internal server error
+
+    put:
+      summary: Update subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Subscription ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSubscriptionRequest'
+      responses:
+        '200':
+          description: Subscription updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Subscription not found
+        '500':
+          description: Internal server error
+
+    delete:
+      summary: Delete subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Subscription ID
+      responses:
+        '204':
+          description: Subscription deleted successfully
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+  /subscriptions/total-cost:
+    get:
+      summary: Calculate total cost of subscriptions
+      tags:
+        - Subscriptions
+      parameters:
+        - name: user_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+          description: Filter by user ID
+        - name: service_name
+          in: query
+          schema:
+            type: string
+          description: Filter by service name
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{2}-\d{4}$'
+          description: Start date in MM-YYYY format
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{2}-\d{4}$'
+          description: End date in MM-YYYY format
+      responses:
+        '200':
+          description: Total cost calculated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotalCostResponse'
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    CreateSubscriptionRequest:
+      type: object
+      required:
+        - service_name
+        - price
+        - user_id
+        - start_date
+      properties:
+        service_name:
+          type: string
+          example: Yandex Plus
+        price:
+          type: integer
+          minimum: 1
+          example: 400
+        user_id:
+          type: string
+          format: uuid
+          example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        start_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+          example: 07-2025
+        end_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+          example: 12-2025
+
+    UpdateSubscriptionRequest:
+      type: object
+      properties:
+        service_name:
+          type: string
+        price:
+          type: integer
+          minimum: 1
+        start_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+        end_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+
+    SubscriptionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        service_name:
+          type: string
+        price:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+        end_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ListSubscriptionsResponse:
+      type: object
+      properties:
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionResponse'
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    TotalCostResponse:
+      type: object
+      properties:
+        total_cost:
+          type: integer
+          example: 1200
+

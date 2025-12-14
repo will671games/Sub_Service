@@ -1,0 +1,202 @@
+{
+	"info": {
+		"_postman_id": "subscription-service-api",
+		"name": "Subscription Service API",
+		"description": "REST API для управления подписками пользователей",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/health",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["health"]
+				},
+				"description": "Проверка работоспособности сервиса"
+			}
+		},
+		{
+			"name": "Create Subscription",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"service_name\": \"Yandex Plus\",\n  \"price\": 400,\n  \"user_id\": \"60601fee-2bf1-4721-ae6f-7636e79a0cba\",\n  \"start_date\": \"07-2025\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/subscriptions",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["subscriptions"]
+				},
+				"description": "Создание новой подписки"
+			}
+		},
+		{
+			"name": "Get Subscription by ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/subscriptions/:id",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["subscriptions", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "5c0adb3c-f85f-4f1f-a4aa-0c771f6bc014",
+							"description": "Subscription UUID"
+						}
+					]
+				},
+				"description": "Получение подписки по ID"
+			}
+		},
+		{
+			"name": "List Subscriptions",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/subscriptions?limit=10&offset=0",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["subscriptions"],
+					"query": [
+						{
+							"key": "limit",
+							"value": "10",
+							"description": "Количество записей (опционально)"
+						},
+						{
+							"key": "offset",
+							"value": "0",
+							"description": "Смещение (опционально)"
+						},
+						{
+							"key": "user_id",
+							"value": "",
+							"description": "Фильтр по user_id (опционально)",
+							"disabled": true
+						},
+						{
+							"key": "service_name",
+							"value": "",
+							"description": "Фильтр по service_name (опционально)",
+							"disabled": true
+						}
+					]
+				},
+				"description": "Получение списка подписок с пагинацией и фильтрацией"
+			}
+		},
+		{
+			"name": "Update Subscription",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"price\": 500,\n  \"service_name\": \"Yandex Plus Premium\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/subscriptions/:id",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["subscriptions", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "5c0adb3c-f85f-4f1f-a4aa-0c771f6bc014",
+							"description": "Subscription UUID"
+						}
+					]
+				},
+				"description": "Обновление подписки (частичное обновление - можно указать только нужные поля)"
+			}
+		},
+		{
+			"name": "Delete Subscription",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/subscriptions/:id",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["subscriptions", ":id"],
+					"variable": [
+						{
+							"key": "id",
+							"value": "5c0adb3c-f85f-4f1f-a4aa-0c771f6bc014",
+							"description": "Subscription UUID"
+						}
+					]
+				},
+				"description": "Удаление подписки"
+			}
+		},
+		{
+			"name": "Calculate Total Cost",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/subscriptions/total-cost?start_date=01-2025&end_date=12-2025",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8080",
+					"path": ["subscriptions", "total-cost"],
+					"query": [
+						{
+							"key": "start_date",
+							"value": "01-2025",
+							"description": "Дата начала периода (MM-YYYY)"
+						},
+						{
+							"key": "end_date",
+							"value": "12-2025",
+							"description": "Дата окончания периода (MM-YYYY)"
+						},
+						{
+							"key": "user_id",
+							"value": "",
+							"description": "Фильтр по user_id (опционально)",
+							"disabled": true
+						},
+						{
+							"key": "service_name",
+							"value": "",
+							"description": "Фильтр по service_name (опционально)",
+							"disabled": true
+						}
+					]
+				},
+				"description": "Подсчет суммарной стоимости подписок за период с фильтрацией"
+			}
+		}
+	]
+}
